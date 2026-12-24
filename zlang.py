@@ -1,7 +1,8 @@
 import sys
-import lexer
+from lexer import lexical_analysis
 
-if not sys.argv[1]:
+#check if a file is provided
+if len(sys.argv) <= 1:
     print("file not provided")
     sys.exit(1)
 
@@ -9,4 +10,14 @@ filename = sys.argv[1]
 
 with open(filename) as f:
     sourcecode = f.read()
+
+"""
+Lexical Analysis Phase
+"""
+lexed = []
+split_source = sourcecode.splitlines()
+for line_number,line in enumerate(split_source):
+    lexed.extend(lexical_analysis(line=line,line_number=line_number+1))
+#let the parser know the code ends
+lexed.append(("EOF","",len(split_source)))
 
