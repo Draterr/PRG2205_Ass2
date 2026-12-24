@@ -34,3 +34,25 @@ Lexer → Parser → Code generator → Python
 ```
 python zlang.py program.zl
 ```
+
+## Grammar 
+
+```ebnf
+program    = statement, { statement } ;
+statement  = ( assignment | output ), "periodt" ;
+assignment = identifier, "is", expression ;
+output     = "mog", expression ;
+expression = number, "ate", number          (* subtraction *)
+           | value, "larps", value          (* equal to *)
+           | logic, "messwith", logic       (* logical AND *)
+           | "delulu", number, number       (* random number *)
+           | integer | boolean | identifier ;
+value      = integer | boolean | identifier ;
+number     = integer | identifier ;
+logic      = boolean | identifier ;
+boolean    = "fax" | "cap" ;
+integer    = digit, { digit } ;
+identifier = letter, { letter | digit | "_" } ;
+letter     = "a" | ... | "z" | "A" | ... | "Z" ;
+digit      = "0" | ... | "9" ;
+```
