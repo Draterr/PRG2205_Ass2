@@ -5,3 +5,5 @@ class LexicalError(ZlangError):
     pass
 class ParseError(ZlangError):
     pass
+class RuntimeError(ZlangError):
+    pass
