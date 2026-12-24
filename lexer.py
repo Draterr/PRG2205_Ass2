@@ -8,6 +8,7 @@ isdigit = r"[0-9]+"
 isidentifier = r"[A-Za-z][A-Za-z0-9_]*"
 boolean = ("fax","cap")
 reserved_words = ("periodt","is","mog","ate","larps","messwith","delulu")
+python_words = ("print","random","min","max")
 
 #categorise lexeme to its token category
 def lexical_analysis(*,line: str,line_number: int) -> list[tuple]:
@@ -21,8 +22,8 @@ def lexical_analysis(*,line: str,line_number: int) -> list[tuple]:
         elif re.fullmatch(isdigit,lexeme):
             token_type = "INT"   
         elif re.fullmatch(isidentifier,lexeme):
-            if lexeme in kwlist:
-                raise LexicalError(f"Lexical error on line {line_number}: {lexeme} cannot be used as a variable name")
+            if lexeme in kwlist or lexeme in python_words:
+                raise LexicalError(f"Lexical error on line {line_number}: '{lexeme}' cannot be used as a variable name")
             token_type = "ID"   
         else:
             #unrecognized lexeme gets an error
