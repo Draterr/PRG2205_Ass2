@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from error import ParseError
 from lexer import lexical_analysis
-from parser import Assignment, Parser, Program, Variable
+from parser import And, Assignment, Equals, Parser, Program, Random, Subtract, Variable
 
 
 def lex(source):
@@ -41,6 +41,66 @@ class TestPlainValues(unittest.TestCase):
             parser.expression()
         self.assertEqual(str(caught.exception),
                          "Syntax error on line 1: expected a value after 'is', but found 'periodt'")
+
+
+class TestSubtract(unittest.TestCase):
+    def test_numbers_and_variables(self):
+        self.assertEqual(parse_expression("mog x ate 3"),
+                         Subtract(Variable("x"), 3))
+
+    def test_wrong_operands(self):
+        expected = "Syntax error on line 1: 'ate' needs a number or variable, but "
+        cases = {"mog fax ate 2 periodt": "found 'fax'",
+                 "mog 2 ate cap periodt": "found 'cap'",
+                 "mog 2 ate": "reached the end of the program"}
+        for source, ending in cases.items():
+            with self.assertRaises(ParseError) as caught:
+                parse_expression(source)
+            self.assertEqual(str(caught.exception), expected + ending)
+
+
+class TestEquals(unittest.TestCase):
+    def test_any_value_on_both_sides(self):
+        self.assertEqual(parse_expression("mog fax larps 1"), Equals(True, 1))
+        self.assertEqual(parse_expression("mog x larps cap"),
+                         Equals(Variable("x"), False))
+
+    def test_missing_right_side(self):
+        with self.assertRaises(ParseError) as caught:
+            parse_expression("mog x larps periodt")
+        self.assertEqual(str(caught.exception),
+                         "Syntax error on line 1: 'larps' needs a number, fax, cap or "
+                         "a variable, but found 'periodt'")
+
+
+class TestAnd(unittest.TestCase):
+    def test_booleans_and_variables(self):
+        self.assertEqual(parse_expression("mog fax messwith x"),
+                         And(True, Variable("x")))
+
+    def test_numbers_are_rejected(self):
+        for source in ("mog 5 messwith cap", "mog cap messwith 5"):
+            with self.assertRaises(ParseError) as caught:
+                parse_expression(source)
+            self.assertEqual(str(caught.exception),
+                             "Syntax error on line 1: 'messwith' needs fax, cap or "
+                             "a variable, but found '5'")
+
+
+class TestRandom(unittest.TestCase):
+    def test_two_numbers(self):
+        self.assertEqual(parse_expression("mog delulu 1 x"),
+                         Random(1, Variable("x")))
+
+    def test_needs_two_numbers(self):
+        expected = "Syntax error on line 1: 'delulu' needs two numbers, but "
+        cases = {"mog delulu 1 periodt": "found 'periodt'",
+                 "mog delulu fax 7": "found 'fax'",
+                 "mog delulu": "reached the end of the program"}
+        for source, ending in cases.items():
+            with self.assertRaises(ParseError) as caught:
+                parse_expression(source)
+            self.assertEqual(str(caught.exception), expected + ending)
 
 
 class TestHelpers(unittest.TestCase):
