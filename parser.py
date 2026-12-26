@@ -117,3 +117,38 @@ class Parser:
             check(right, ("BOOL", "ID"), operator, "fax, cap or a variable")
             return And(to_node(token), to_node(right))
         return to_node(token)
+
+    def assignment(self):
+        name = self.advance()[1]
+        self.expect("is")
+        value = self.expression()
+        return Assignment(name, value)
+
+    def output(self):
+        self.advance()      # skip 'mog'
+        value = self.expression()
+        return Output(value)
+
+    def statement(self):
+        token = self.current()
+        if token[1] == "mog":
+            node = self.output()
+        elif token[0] == "ID":
+            node = self.assignment()
+        else:
+            # an empty file has its EOF on line 0, which would confuse the user
+            line = max(token[2], 1)
+            raise ParseError(f"Syntax error on line {line}: a statement must start "
+                             f"with a variable name or 'mog', but {describe(token)}")
+        self.expect("periodt")
+        return node
+
+    def program(self):
+        statements = [self.statement()]     # the grammar needs at least one
+        while self.current()[0] != "EOF":
+            statements.append(self.statement())
+        return Program(statements)
+
+
+def parse(tokens):
+    return Parser(tokens).program()

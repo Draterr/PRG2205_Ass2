@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from error import ParseError
 from lexer import lexical_analysis
-from parser import And, Assignment, Equals, Parser, Program, Random, Subtract, Variable
+from parser import (And, Assignment, Equals, Output, Parser, Program, Random,
+                    Subtract, Variable, parse)
 
 
 def lex(source):
@@ -101,6 +102,50 @@ class TestRandom(unittest.TestCase):
             with self.assertRaises(ParseError) as caught:
                 parse_expression(source)
             self.assertEqual(str(caught.exception), expected + ending)
+
+
+class TestAssignment(unittest.TestCase):
+    def test_assignment(self):
+        parser = Parser(lex("x is delulu 1 7 periodt"))
+        self.assertEqual(parser.assignment(), Assignment("x", Random(1, 7)))
+        self.assertEqual(parser.current()[1], "periodt")
+
+
+class TestOutput(unittest.TestCase):
+    def test_output(self):
+        parser = Parser(lex("mog x ate 3 periodt"))
+        self.assertEqual(parser.output(), Output(Subtract(Variable("x"), 3)))
+        self.assertEqual(parser.current()[1], "periodt")
+
+
+class TestProgram(unittest.TestCase):
+    def test_several_statements(self):
+        self.assertEqual(parse(lex("x is 10 periodt\nmog x periodt")),
+                         Program([Assignment("x", 10), Output(Variable("x"))]))
+
+    def test_sample_file(self):
+        path = os.path.join(os.path.dirname(__file__), "..", "testfiles", "test.zlang")
+        with open(path) as f:
+            self.assertEqual(len(parse(lex(f.read())).statements), 6)
+
+    def test_error_messages(self):
+        start = "a statement must start with a variable name or 'mog', but "
+        cases = {
+            "x is periodt": "expected a value after 'is', but found 'periodt'",
+            "x 10 periodt": "expected 'is' after 'x', but found '10'",
+            "mog 5": "expected 'periodt' after '5', but reached the end of the program",
+            "5 is x periodt": start + "found '5'",
+            "mog delulu 1 periodt": "'delulu' needs two numbers, but found 'periodt'",
+            "mog fax ate 2 periodt": "'ate' needs a number or variable, but found 'fax'",
+            "mog 5 messwith cap periodt":
+                "'messwith' needs fax, cap or a variable, but found '5'",
+            "": start + "reached the end of the program",
+        }
+        for source, message in cases.items():
+            with self.assertRaises(ParseError) as caught:
+                parse(lex(source))
+            self.assertEqual(str(caught.exception),
+                             "Syntax error on line 1: " + message)
 
 
 class TestHelpers(unittest.TestCase):
