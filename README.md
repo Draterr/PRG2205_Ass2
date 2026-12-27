@@ -23,7 +23,7 @@ mog delulu 1 to 6 periodt
 | `larps` | Equal to |
 | `messwith` | Logical AND |
 | `fax` / `cap` | True / false |
-| `delulu a to b` | Random number between a and b |
+| `delulu a b` | Random number between a and b |
 
 ## Compiler
 
