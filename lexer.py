@@ -32,3 +32,14 @@ def lexical_analysis(*,line: str,line_number: int) -> list[tuple]:
     return res
         
 
+def tokenize(sourcecode: str) -> list:
+    lexed = []
+    split_source = sourcecode.splitlines()
+    try:
+        for line_number,line in enumerate(split_source):
+            lexed.extend(lexical_analysis(line=line,line_number=line_number+1))
+    except LexicalError as error:
+        print(error)
+    #let the parser know the code ends
+    lexed.append(("EOF","",len(split_source)))
+    return lexed

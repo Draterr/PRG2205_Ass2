@@ -17,11 +17,11 @@ mog delulu 1 to 6 periodt
 | Zlang | Meaning |
 | --- | --- |
 | `periodt` | Ends a statement |
-| `is` / `isgiving` | Assignment |
+| `is` | Assignment |
 | `mog` | Output |
 | `ate` | Subtraction |
 | `larps` | Equal to |
-| `fwith` / `messwith` | Logical AND |
+| `messwith` | Logical AND |
 | `fax` / `cap` | True / false |
 | `delulu a to b` | Random number between a and b |
 

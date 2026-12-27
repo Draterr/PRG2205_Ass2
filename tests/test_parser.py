@@ -6,23 +6,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from error import ParseError
-from lexer import lexical_analysis
+from lexer import tokenize
 from parser import (And, Assignment, Equals, Output, Parser, Program, Random,
                     Subtract, Variable, parse)
 
-
-def lex(source):
-    # same steps as zlang.py
-    lines = source.splitlines()
-    tokens = []
-    for number, line in enumerate(lines, start=1):
-        tokens.extend(lexical_analysis(line=line, line_number=number))
-    tokens.append(("EOF", "", len(lines)))
-    return tokens
-
-
 def parse_expression(source):
-    parser = Parser(lex(source))
+    parser = Parser(tokenize(source))
     parser.advance()    # skip 'mog' so we start at the expression
     return parser.expression()
 
@@ -35,7 +24,7 @@ class TestPlainValues(unittest.TestCase):
         self.assertEqual(parse_expression("mog rizz"), Variable("rizz"))
 
     def test_missing_value(self):
-        parser = Parser(lex("x is periodt"))
+        parser = Parser(tokenize("x is periodt"))
         parser.advance()
         parser.advance()
         with self.assertRaises(ParseError) as caught:
@@ -106,27 +95,27 @@ class TestRandom(unittest.TestCase):
 
 class TestAssignment(unittest.TestCase):
     def test_assignment(self):
-        parser = Parser(lex("x is delulu 1 7 periodt"))
+        parser = Parser(tokenize("x is delulu 1 7 periodt"))
         self.assertEqual(parser.assignment(), Assignment("x", Random(1, 7)))
         self.assertEqual(parser.current()[1], "periodt")
 
 
 class TestOutput(unittest.TestCase):
     def test_output(self):
-        parser = Parser(lex("mog x ate 3 periodt"))
+        parser = Parser(tokenize("mog x ate 3 periodt"))
         self.assertEqual(parser.output(), Output(Subtract(Variable("x"), 3)))
         self.assertEqual(parser.current()[1], "periodt")
 
 
 class TestProgram(unittest.TestCase):
     def test_several_statements(self):
-        self.assertEqual(parse(lex("x is 10 periodt\nmog x periodt")),
+        self.assertEqual(parse(tokenize("x is 10 periodt\nmog x periodt")),
                          Program([Assignment("x", 10), Output(Variable("x"))]))
 
     def test_sample_file(self):
         path = os.path.join(os.path.dirname(__file__), "..", "testfiles", "test.zlang")
         with open(path) as f:
-            self.assertEqual(len(parse(lex(f.read())).statements), 6)
+            self.assertEqual(len(parse(tokenize(f.read())).statements), 6)
 
     def test_error_messages(self):
         start = "a statement must start with a variable name or 'mog', but "
@@ -143,20 +132,20 @@ class TestProgram(unittest.TestCase):
         }
         for source, message in cases.items():
             with self.assertRaises(ParseError) as caught:
-                parse(lex(source))
+                parse(tokenize(source))
             self.assertEqual(str(caught.exception),
                              "Syntax error on line 1: " + message)
 
 
 class TestHelpers(unittest.TestCase):
     def test_expect_moves_forward_on_match(self):
-        parser = Parser(lex("x is 10 periodt"))
+        parser = Parser(tokenize("x is 10 periodt"))
         parser.advance()
         parser.expect("is")
         self.assertEqual(parser.current()[1], "10")
 
     def test_expect_reports_wrong_token(self):
-        parser = Parser(lex("x 10 periodt"))
+        parser = Parser(tokenize("x 10 periodt"))
         parser.advance()
         with self.assertRaises(ParseError) as caught:
             parser.expect("is")
@@ -164,7 +153,7 @@ class TestHelpers(unittest.TestCase):
                          "Syntax error on line 1: expected 'is' after 'x', but found '10'")
 
     def test_expect_reports_line_before_the_gap(self):
-        parser = Parser(lex("mog 5\nmog 6 periodt"))
+        parser = Parser(tokenize("mog 5\nmog 6 periodt"))
         parser.advance()
         parser.advance()
         with self.assertRaises(ParseError) as caught:
