@@ -1,11 +1,8 @@
 import sys
 from lexer import tokenize
 from parser import parse
-<<<<<<< Updated upstream
-from error import ZlangError
-=======
 from generator import generate
->>>>>>> Stashed changes
+from error import ZlangError
 
 #check if a file is provided
 if len(sys.argv) <= 1:
@@ -22,12 +19,16 @@ try:
     tokens = tokenize(sourcecode)
     #Syntax analysis
     parsed = parse(tokens)
+    print(parsed)
+    #Code generation
+    generated_code = generate(parsed)
+    print(generated_code)
+    exec(generated_code)
 except ZlangError as error:
     #stop at the first lexical or syntax error
     print(error)
     sys.exit(1)
-print(parsed)
-#Code generation
-generated_code = generate(parsed)
-print(generated_code)
-exec(generated_code)
+
+
+
+
