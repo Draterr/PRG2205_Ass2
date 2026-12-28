@@ -4,6 +4,4 @@ class ZlangError(Exception):
 class LexicalError(ZlangError):
     pass
 class ParseError(ZlangError):
-    pass
-class ZlangRuntimeError(ZlangError):
-    pass
+   pass

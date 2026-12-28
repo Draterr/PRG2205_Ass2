@@ -115,7 +115,7 @@ class TestProgram(unittest.TestCase):
     def test_sample_file(self):
         path = os.path.join(os.path.dirname(__file__), "..", "testfiles", "test.zlang")
         with open(path) as f:
-            self.assertEqual(len(parse(tokenize(f.read())).statements), 6)
+            self.assertEqual(len(parse(tokenize(f.read())).statements), 7)
 
     def test_error_messages(self):
         start = "a statement must start with a variable name or 'mog', but "
