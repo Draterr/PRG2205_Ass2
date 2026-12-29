@@ -19,10 +19,11 @@ try:
     tokens = tokenize(sourcecode)
     #Syntax analysis
     parsed = parse(tokens)
-    print(parsed)
     #Code generation
     generated_code = generate(parsed)
+    print("============ Generated Python Code =============")
     print(generated_code)
+    print("============  Output =============")
     exec(generated_code)
 except ZlangError as error:
     #stop at the first lexical or syntax error
